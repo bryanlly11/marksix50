@@ -223,7 +223,7 @@
 
         .hint-line { text-align: center; font-size: 10.5px; color: #94a3b8; }
 
-        .actions { display: grid; grid-template-columns: 0.9fr 1.12fr 1.48fr; gap: 6px; }
+        .actions { display: grid; grid-template-columns: 1fr; gap: 6px; }
         .act-btn {
             height: 33px;
             border: none;
@@ -338,9 +338,7 @@
             <div id="hintLine" class="hint-line">觸動搖珠機或按「搖出好運」，珠子掂底即刻入槽！</div>
 
             <div class="actions">
-                <button id="copyBtn" class="act-btn b-copy dim" type="button">📋 複製</button>
-                <button id="saveBtn" class="act-btn b-save dim" type="button">+ 儲存心水</button>
-                <button id="waBtn" class="act-btn b-wa dim" type="button">💬 WhatsApp 分享</button>
+                <button id="waBtn" class="act-btn b-wa dim" type="button">💬 分享到 WhatsApp</button>
             </div>
 
             <div id="savedBox" class="saved-box">
@@ -491,8 +489,6 @@
             const sixBox = document.getElementById('sixBox');
             const extBox = document.getElementById('extBox');
             const hintLine = document.getElementById('hintLine');
-            const copyBtn = document.getElementById('copyBtn');
-            const saveBtn = document.getElementById('saveBtn');
             const waBtn = document.getElementById('waBtn');
             const savedBox = document.getElementById('savedBox');
             const savedListEl = document.getElementById('savedList');
@@ -916,9 +912,9 @@
                         if (twoColorPair) {
                             twoColorPair = null;
                             refreshTwoColorUI();
-                            hintLine.textContent = '✨ 兩色神秘組合已揭曉！可複製或分享至 WhatsApp';
+                            hintLine.textContent = '✨ 兩色神秘組合已揭曉！可分享至 WhatsApp';
                         } else {
-                            hintLine.textContent = '✨ 7 個號碼已落槽！可複製或分享至 WhatsApp';
+                            hintLine.textContent = '✨ 7 個號碼已落槽！可分享至 WhatsApp';
                         }
                         refreshResultsUI();
                     }
@@ -1185,8 +1181,6 @@
                 }
 
                 const ok = drawn.length === 7 && state === 'LOCKED';
-                copyBtn.classList.toggle('dim', !ok);
-                saveBtn.classList.toggle('dim', !ok);
                 waBtn.classList.toggle('dim', !ok);
             }
 
@@ -1457,30 +1451,6 @@
                 sortBtn.textContent = sortAsc ? '⇅ 由細到大' : '⇅ 落槽順序';
                 sortBtn.classList.toggle('asc', sortAsc);
                 refreshResultsUI();
-            });
-
-            copyBtn.addEventListener('click', () => {
-                if (drawn.length < 7 || state !== 'LOCKED') {
-                    toast('⚠️ 請先搖出 7 個號碼再複製！');
-                    return;
-                }
-                const txt = formatTicket(drawn, sortAsc);
-                copySilent(txt);
-                toast('✅ 已複製號碼：' + txt);
-            });
-
-            saveBtn.addEventListener('click', () => {
-                if (drawn.length < 7 || state !== 'LOCKED') {
-                    toast('⚠️ 請先搖出 7 個號碼再儲存！');
-                    return;
-                }
-                const snap = sortAsc
-                    ? [...drawn.slice(0, 6)].sort((a, b) => a.num - b.num).concat(drawn[6])
-                    : [...drawn];
-                savedList.unshift(snap);
-                if (savedList.length > 5) savedList.pop();
-                renderSaved();
-                toast('⭐ 已儲存至心水號碼！');
             });
 
             waBtn.addEventListener('click', () => {
