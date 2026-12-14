@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>六合彩 50 周年紀念搖珠機</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background: #0a1020;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .app {
+            width: 100%;
+            max-width: 500px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 12px;
+            padding: 6px 10px;
+        }
+        .header h1 { font-size: 13.5px; font-weight: 800; color: #fcd34d; }
+        .header p { font-size: 10px; color: #cbd5e1; margin-top: 1px; }
+        .sound-btn {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .sound-btn.muted { border-color: rgba(148, 163, 184, 0.35); color: #94a3b8; }
+
+        .stage {
+            width: min(94vw, 430px);
+            height: min(94vw, 430px);
+            margin: 0 auto;
+            position: relative;
+            flex-shrink: 0;
+        }
+        #c {
+            width: min(94vw, 430px);
+            height: min(94vw, 430px);
+            display: block;
+            touch-action: none;
+            cursor: grab;
+            filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.65));
+        }
+        #c:active { cursor: grabbing; }
+
+        .badge-secret {
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(251, 191, 36, 0.72);
+            color: #fde68a;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 4;
+        }
+        .badge-secret.show { opacity: 1; }
+
+        .guide-pill {
+            position: absolute;
+            bottom: 44%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef3c7;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.25s;
+            z-index: 3;
+        }
+        .guide-pill.hide { opacity: 0; }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn-main {
+            height: 39px;
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #1e1b08;
+            border: 1px solid #fef08a;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+            white-space: nowrap;
+        }
+        .btn-two {
+            height: 39px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #e2e8f0;
+            border: 1.5px solid rgba(148, 163, 184, 0.38);
+            border-radius: 11px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn-two.active {
+            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            border-color: #fbbf24;
+            color: #fde68a;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+        }
+        .btn-main:active, .btn-two:active, .act-btn:active { transform: scale(0.97); }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 14px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .panel-top { display: flex; align-items: center; justify-content: space-between; }
+        .panel-title { font-size: 11.5px; font-weight: 800; color: #fcd34d; display: flex; align-items: center; gap: 5px; }
+        .pill-count { background: rgba(255, 255, 255, 0.12); color: #f1f5f9; font-size: 10px; padding: 1px 6px; border-radius: 999px; }
+        .sort-btn {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #cbd5e1;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .sort-btn.asc { border-color: #38bdf8; color: #7dd3fc; }
+
+        .balls-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(2, 6, 23, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 6px 7px;
+            min-height: 40px;
+        }
+        .six-row { display: flex; align-items: center; gap: 4px; }
+        .plus-col { display: flex; flex-direction: column; align-items: center; color: #fbbf24; font-size: 9px; font-weight: 800; line-height: 1.1; }
+        .ball-chip {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 11.5px;
+            color: #0f172a;
+            box-shadow: inset -2px -3px 4px rgba(0, 0, 0, 0.35), 0 2px 5px rgba(0, 0, 0, 0.45);
+        }
+        .ball-chip::after {
+            content: attr(data-n);
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ball-chip.red { background: radial-gradient(circle at 30% 30%, #ff5a5f, #dc2626 70%, #991b1b); }
+        .ball-chip.blue { background: radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8 70%, #1e3a8a); }
+        .ball-chip.green { background: radial-gradient(circle at 30% 30%, #22c55e, #15803d 70%, #14532d); }
+        .ball-chip.empty { background: rgba(255, 255, 255, 0.06); border: 1.5px dashed rgba(148, 163, 184, 0.32); box-shadow: none; }
+        .ball-chip.empty::after { content: ""; background: transparent; }
+        .ball-chip.extra-empty { border-color: rgba(251, 191, 36, 0.5); }
+
+        .hint-line { text-align: center; font-size: 10.5px; color: #94a3b8; }
+
+        .actions { display: grid; grid-template-columns: 0.9fr 1.12fr 1.48fr; gap: 6px; }
+        .act-btn {
+            height: 33px;
+            border: none;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            white-space: nowrap;
+        }
+        .act-btn.dim { opacity: 0.45; }
+        .b-copy { background: #334155; color: #f8fafc; }
+        .b-save { background: #0f766e; color: #ecfdf5; }
+        .b-wa { background: #16a34a; color: #ffffff; }
+
+        .saved-box { display: none; flex-direction: column; gap: 5px; border-top: 1px solid rgba(255, 255, 255, 0.09); padding-top: 6px; }
+        .saved-box.show { display: flex; }
+        .saved-head { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; font-weight: 700; }
+        .clear-btn { background: none; border: none; color: #f87171; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .saved-list { display: flex; flex-direction: column; gap: 4px; }
+        .saved-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 4px 8px; font-size: 10.5px; }
+        .saved-nums { font-weight: 800; color: #f1f5f9; }
+        .saved-nums .ext { color: #fbbf24; }
+        .saved-ops { display: flex; gap: 4px; }
+        .mini-btn { background: rgba(255, 255, 255, 0.14); border: none; color: #e2e8f0; font-size: 9.5px; font-weight: 700; padding: 3px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+        .mini-btn.wa { background: rgba(22, 163, 74, 0.42); color: #86efac; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            color: #fef3c7;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            z-index: 99;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div>
+                <h1>🎱 六合彩 50 周年紀念搖珠機</h1>
+                <p>手指觸屏搖動、晃動手機或按「搖出好運」</p>
+            </div>
+            <button id="soundBtn" class="sound-btn" type="button">
+                <span id="soundIco">🔊</span>
+                <span id="soundLbl">有聲</span>
+            </button>
+        </header>
+
+        <main class="stage">
+            <div id="secretBadge" class="badge-secret">🎨 已啟動兩色神秘模式，搖動揭曉！</div>
+            <canvas id="c" width="680" height="680" style="width:min(94vw,430px);height:min(94vw,430px);display:block;touch-action:none;"></canvas>
+            <div id="guidePill" class="guide-pill">👆 手指按住圓盤搖動</div>
+        </main>
+
+        <section class="controls">
+            <button id="shakeBtn" class="btn-main" type="button">
+                <span>🎲</span>
+                <span>搖出好運</span>
+            </button>
+            <button id="twoBtn" class="btn-two" type="button">
+                <span>🎨</span>
+                <span id="twoLbl">兩色</span>
+            </button>
+        </section>
+
+        <section class="panel">
+            <div class="panel-top">
+                <div class="panel-title">
+                    <span>🏆 本局開出號碼</span>
+                    <span id="cntBadge" class="pill-count">0/7</span>
+                </div>
+                <button id="sortBtn" class="sort-btn asc" type="button">⇅ 由細到大</button>
+            </div>
+
+            <div class="balls-box">
+                <div id="sixBox" class="six-row">
+                    <div class="ball-chip empty"></div>
+                    <div class="ball-chip empty"></div>
+                    <div class="ball-chip empty"></div>
+                    <div class="ball-chip empty"></div>
+                    <div class="ball-chip empty"></div>
+                    <div class="ball-chip empty"></div>
+                </div>
+                <div class="plus-col">
+                    <span>特別</span>
+                    <span>+</span>
+                </div>
+                <div id="extBox">
+                    <div class="ball-chip empty extra-empty"></div>
+                </div>
+            </div>
+
+            <div id="hintLine" class="hint-line">觸動搖珠機或按「搖出好運」，珠子掂底即刻入槽！</div>
+
+            <div class="actions">
+                <button id="copyBtn" class="act-btn b-copy dim" type="button">📋 複製</button>
+                <button id="saveBtn" class="act-btn b-save dim" type="button">+ 儲存心水</button>
+                <button id="waBtn" class="act-btn b-wa dim" type="button">💬 WhatsApp 分享</button>
+            </div>
+
+            <div id="savedBox" class="saved-box">
+                <div class="saved-head">
+                    <span>⭐ 已儲存心水（最多 5 注）</span>
+                    <button id="clearSavedBtn" class="clear-btn" type="button">清除全部</button>
+                </div>
+                <div id="savedList" class="saved-list"></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast">已複製號碼</div>
+
+    <script>
+        (function () {
+            const RED_SET = new Set([1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35, 40, 45, 46]);
+            const BLUE_SET = new Set([3, 4, 9, 10, 14, 15, 20, 25, 26, 31, 36, 37, 41, 42, 47, 48]);
+
+            function getColor(num) {
+                if (RED_SET.has(num)) return { key: 'red', light: '#ff6b6b', main: '#dc2626', dark: '#7f1d1d' };
+                if (BLUE_SET.has(num)) return { key: 'blue', light: '#60a5fa', main: '#2563eb', dark: '#1e3a8a' };
+                return { key: 'green', light: '#4ade80', main: '#16a34a', dark: '#14532d' };
+            }
+
+            // 狀態機：LOCKED -> SHAKING -> SETTLING -> DROPPING -> LOCKED
+            let state = 'LOCKED';
+            let silent = true;
+            let shakeTimer = 0;
+            let settleTimer = 0;
+            let dropTimer = 0;
+            let dropStepTimer = 0;
+            let airflowTimer = 0;
+            let touchMode = false;
+
+            const audio = {
+                ctx: null,
+                muted: false,
+                lastClack: 0,
+                unlock() {
+                    if (!this.ctx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) this.ctx = new AC();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                },
+                clack(power = 10, force = false) {
+                    if (this.muted || silent) return;
+                    if (state !== 'SHAKING' && state !== 'SETTLING') return;
+                    this.unlock();
+                    if (!this.ctx) return;
+                    const t = this.ctx.currentTime;
+                    if (!force && t - this.lastClack < 0.028) return;
+                    this.lastClack = t;
+                    const vol = Math.min(0.22, Math.max(0.025, (power / 26) * 0.19));
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const f = 1650 + Math.random() * 920;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, t);
+                    osc.frequency.exponentialRampToValueAtTime(f * 0.42, t + 0.032);
+                    gain.gain.setValueAtTime(vol, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.034);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.036);
+                },
+                drop(idx) {
+                    if (this.muted || silent || state !== 'DROPPING') return;
+                    this.unlock();
+                    if (!this.ctx) return;
+                    const t = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const f = 920 + idx * 75 + (idx === 6 ? 140 : 0);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, t);
+                    osc.frequency.exponentialRampToValueAtTime(f * 1.32, t + 0.055);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.07);
+                }
+            };
+
+            function buzz(ms) {
+                if (silent || (state !== 'SHAKING' && state !== 'DROPPING')) return;
+                if (navigator && typeof navigator.vibrate === 'function') {
+                    try { navigator.vibrate(ms); } catch (e) {}
+                }
+            }
+
+            // 680x680 畫布精確同心幾何
+            const canvas = document.getElementById('c');
+            const ctx = canvas.getContext('2d');
+            const SIZE = 680;
+            const CX = 340, CY = 346;
+            const OUTER_R = 326;
+            const GOLD_R = 294;
+            const CHAMBER_R = 238;
+            const BALL_R = 21.3;
+            const BALL_D = BALL_R * 2;
+
+            // 底部 7 珠彎槽（嵌入黃金邊框底部，第 7 粒 Extra No. 隔開半粒珠距離）
+            const CHUTE_R = 258;
+            const CHUTE_HALF = BALL_R + 2.5;
+            const stepAng = (BALL_D * 1.02) / CHUTE_R;
+            const gapAng = (BALL_D * 0.5) / CHUTE_R;
+            const spanAng = 6 * stepAng + gapAng;
+            const startAng = Math.PI / 2 + spanAng / 2;
+            const endAng = Math.PI / 2 - spanAng / 2;
+
+            const slots = [];
+            for (let i = 0; i < 7; i++) {
+                const extraOff = i === 6 ? gapAng : 0;
+                const a = startAng - i * stepAng - extraOff;
+                slots.push({
+                    x: CX + Math.cos(a) * CHUTE_R,
+                    y: CY + Math.sin(a) * CHUTE_R
+                });
+            }
+
+            let balls = [];
+            let drawn = [];
+            let twoColorPair = null;
+            let sortAsc = true;
+            let savedList = [];
+
+            let bx = 0, by = 0, bvx = 0, bvy = 0, bang = 0;
+            let dragging = false;
+            let dsx = 0, dsy = 0, dx = 0, dy = 0;
+            let lpx = 0, lpy = 0, lpt = 0;
+            let motionReady = false;
+
+            const soundBtn = document.getElementById('soundBtn');
+            const soundIco = document.getElementById('soundIco');
+            const soundLbl = document.getElementById('soundLbl');
+            const secretBadge = document.getElementById('secretBadge');
+            const guidePill = document.getElementById('guidePill');
+            const shakeBtn = document.getElementById('shakeBtn');
+            const twoBtn = document.getElementById('twoBtn');
+            const twoLbl = document.getElementById('twoLbl');
+            const cntBadge = document.getElementById('cntBadge');
+            const sortBtn = document.getElementById('sortBtn');
+            const sixBox = document.getElementById('sixBox');
+            const extBox = document.getElementById('extBox');
+            const hintLine = document.getElementById('hintLine');
+            const copyBtn = document.getElementById('copyBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const waBtn = document.getElementById('waBtn');
+            const savedBox = document.getElementById('savedBox');
+            const savedListEl = document.getElementById('savedList');
+            const clearSavedBtn = document.getElementById('clearSavedBtn');
+            const toastEl = document.getElementById('toast');
+
+            let toastTimer = null;
+            function toast(msg, ms = 2400) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+            }
+
+            function initBalls() {
+                balls = [];
+                const pts = [];
+                const maxR = CHAMBER_R - BALL_R - 4;
+                for (let row = 0; row < 8; row++) {
+                    const y = CY + maxR - row * (BALL_D * 0.86);
+                    const offY = y - CY;
+                    if (Math.abs(offY) >= maxR) continue;
+                    const halfW = Math.sqrt(maxR * maxR - offY * offY);
+                    const cols = Math.max(2, Math.floor((halfW * 2) / (BALL_D * 0.96)));
+                    for (let c = 0; c < cols; c++) {
+                        const x = CX - halfW + BALL_R + c * ((halfW * 2 - BALL_D) / Math.max(1, cols - 1));
+                        pts.push({ x, y });
+                    }
+                }
+                for (let i = pts.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pts[i], pts[j]] = [pts[j], pts[i]];
+                }
+                for (let n = 1; n <= 49; n++) {
+                    const p = pts[n - 1] || {
+                        x: CX + (Math.random() - 0.5) * 200,
+                        y: CY + 40 + Math.random() * 120
+                    };
+                    balls.push({
+                        num: n,
+                        color: getColor(n),
+                        x: p.x,
+                        y: p.y,
+                        vx: 0,
+                        vy: 0,
+                        inChute: false,
+                        dropping: false,
+                        slot: -1
+                    });
+                }
+            }
+
+            function clearChute(keepTwoColor = true) {
+                for (let i = 0; i < balls.length; i++) {
+                    const b = balls[i];
+                    if (b.inChute || b.dropping || b.slot !== -1) {
+                        b.inChute = false;
+                        b.dropping = false;
+                        b.slot = -1;
+                        const a = Math.random() * Math.PI * 2;
+                        const r = Math.random() * (CHAMBER_R - BALL_R - 22);
+                        b.x = CX + Math.cos(a) * r;
+                        b.y = CY + Math.sin(a) * r;
+                        b.vx = (Math.random() - 0.5) * 14;
+                        b.vy = -8 - Math.random() * 12;
+                    }
+                }
+                drawn = [];
+                dropStepTimer = 0;
+                refreshResultsUI();
+                if (!keepTwoColor) {
+                    twoColorPair = null;
+                    refreshTwoColorUI();
+                }
+            }
+
+            function refreshTwoColorUI() {
+                if (twoColorPair) {
+                    twoBtn.classList.add('active');
+                    twoLbl.textContent = '兩色（已啟動）';
+                    secretBadge.classList.add('show');
+                } else {
+                    twoBtn.classList.remove('active');
+                    twoLbl.textContent = '兩色';
+                    secretBadge.classList.remove('show');
+                }
+            }
+
+            function startShake(dur = 0.85, power = 30, fromTouch = false) {
+                guidePill.classList.add('hide');
+                silent = false;
+                audio.unlock();
+                touchMode = fromTouch;
+
+                if (drawn.length > 0 || state === 'DROPPING' || state === 'LOCKED') {
+                    clearChute(true);
+                }
+
+                state = 'SHAKING';
+                shakeTimer = Math.max(shakeTimer, dur);
+                if (!fromTouch && dur >= 0.7) {
+                    airflowTimer = Math.max(airflowTimer, 0.85);
+                } else if (fromTouch) {
+                    airflowTimer = 0;
+                }
+
+                for (let i = 0; i < balls.length; i++) {
+                    const b = balls[i];
+                    if (b.inChute || b.dropping) continue;
+                    const a = Math.random() * Math.PI * 2;
+                    const spd = power * (fromTouch ? (0.35 + Math.random() * 0.45) : (0.65 + Math.random() * 0.7));
+                    b.vx += Math.cos(a) * spd;
+                    b.vy += Math.sin(a) * spd - (fromTouch ? 3.5 : 9);
+                }
+
+                audio.clack(power, true);
+                buzz(18);
+                hintLine.textContent = twoColorPair
+                    ? '🎨 兩色神秘模式啟動中，鬆手後地心吸力沉降入槽！'
+                    : (fromTouch ? '👆 手指搖動中，鬆手後珠子自然沉降底部入槽！' : '🌀 49 粒號碼球氣流翻騰中，珠子掂底即刻入槽！');
+            }
+
+            function pickBall(slotIdx) {
+                const avail = balls.filter(b => !b.inChute && !b.dropping);
+                if (avail.length === 0) return null;
+
+                let pool = avail;
+                if (twoColorPair) {
+                    const matched = avail.filter(b => twoColorPair.includes(b.color.key));
+                    if (matched.length > 0) pool = matched;
+                    if (slotIdx === 6 && drawn.length === 6) {
+                        const cols = new Set(drawn.map(b => b.color.key));
+                        if (cols.size === 1) {
+                            const firstCol = drawn[0].color.key;
+                            const needCol = twoColorPair.find(c => c !== firstCol);
+                            const forced = pool.filter(b => b.color.key === needCol);
+                            if (forced.length > 0) pool = forced;
+                        }
+                    }
+                }
+
+                const lower = pool.filter(b => b.y > CY + 20);
+                const finalPool = lower.length >= 4 ? lower : pool;
+                return finalPool[Math.floor(Math.random() * finalPool.length)];
+            }
+
+            function solveCollisions(restitution = 0.85, iters = 2) {
+                const maxR = CHAMBER_R - BALL_R - 2;
+                for (let k = 0; k < iters; k++) {
+                    for (let i = 0; i < balls.length; i++) {
+                        const a = balls[i];
+                        if (a.inChute || a.dropping) continue;
+                        for (let j = i + 1; j < balls.length; j++) {
+                            const b = balls[j];
+                            if (b.inChute || b.dropping) continue;
+                            const rx = b.x - a.x;
+                            const ry = b.y - a.y;
+                            const dist = Math.hypot(rx, ry);
+                            if (dist > 0 && dist < BALL_D) {
+                                const over = (BALL_D - dist) * 0.5;
+                                const nx = rx / dist;
+                                const ny = ry / dist;
+                                a.x -= nx * over;
+                                a.y -= ny * over;
+                                b.x += nx * over;
+                                b.y += ny * over;
+
+                                const rvx = b.vx - a.vx;
+                                const rvy = b.vy - a.vy;
+                                const vn = rvx * nx + rvy * ny;
+                                if (vn < 0) {
+                                    const imp = -(1 + restitution) * vn * 0.5;
+                                    a.vx -= imp * nx;
+                                    a.vy -= imp * ny;
+                                    b.vx += imp * nx;
+                                    b.vy += imp * ny;
+                                    if (!silent && -vn > 4.5) audio.clack(-vn);
+                                }
+                            }
+                        }
+                    }
+                    for (let i = 0; i < balls.length; i++) {
+                        const b = balls[i];
+                        if (b.inChute || b.dropping) continue;
+                        const rx = b.x - CX;
+                        const ry = b.y - CY;
+                        const dist = Math.hypot(rx, ry);
+                        if (dist > maxR) {
+                            const nx = rx / dist;
+                            const ny = ry / dist;
+                            b.x = CX + nx * maxR;
+                            b.y = CY + ny * maxR;
+                        }
+                    }
+                }
+            }
+
+            let lastTime = performance.now();
+            function tick(now) {
+                const dt = Math.min(0.033, (now - lastTime) / 1000);
+                lastTime = now;
+
+                if (state === 'SHAKING') {
+                    if (!dragging) {
+                        shakeTimer -= dt;
+                        if (shakeTimer <= 0) {
+                            shakeTimer = 0;
+                            airflowTimer = 0;
+                            touchMode = false;
+                            state = 'SETTLING';
+                            settleTimer = 0;
+                        }
+                    } else if (touchMode && now - lpt > 140) {
+                        dx *= 0.85;
+                        dy *= 0.85;
+                    }
+
+                    if (airflowTimer > 0) airflowTimer -= dt;
+
+                    const highAir = airflowTimer > 0 && !touchMode;
+                    const grav = highAir ? 0.08 : (touchMode ? 0.62 : 0.44);
+                    const damp = highAir ? 0.994 : (touchMode ? 0.972 : 0.985);
+                    const bounce = highAir ? 0.94 : (touchMode ? 0.52 : 0.85);
+                    const maxSpd = highAir ? 31 : (touchMode ? 21 : 24);
+
+                    bvx += (-bx * 0.24 - bvx * 0.22);
+                    bvy += (-by * 0.24 - bvy * 0.22);
+                    bx += bvx;
+                    by += bvy;
+                    bang = Math.max(-0.22, Math.min(0.22, (bx + dx * 0.65) * 0.011));
+
+                    const swirl = Math.sin(now * 0.015) >= 0 ? 1 : -1;
+                    const maxR = CHAMBER_R - BALL_R - 2;
+
+                    for (let i = 0; i < balls.length; i++) {
+                        const b = balls[i];
+                        if (b.inChute || b.dropping) continue;
+
+                        b.vy += grav;
+                        b.vx += bvx * (touchMode ? 0.56 : 0.42);
+                        b.vy += bvy * (touchMode ? 0.56 : 0.42);
+
+                        if (highAir) {
+                            const cxOff = b.x - CX;
+                            const cyOff = b.y - CY;
+                            const dC = Math.hypot(cxOff, cyOff) || 1;
+                            if (cyOff > 25) {
+                                b.vy -= (1.6 + Math.random() * 1.15);
+                                b.vx += (Math.random() - 0.5) * 2.5;
+                            }
+                            b.vx += (-cyOff / dC) * 0.88 * swirl;
+                            b.vy += (cxOff / dC) * 0.88 * swirl;
+                        } else if (!touchMode && Math.random() < 0.18) {
+                            b.vx += (Math.random() - 0.5) * 3.0;
+                            b.vy -= Math.random() * 3.4;
+                        }
+
+                        b.vx *= damp;
+                        b.vy *= damp;
+
+                        const spd = Math.hypot(b.vx, b.vy);
+                        if (spd > maxSpd) {
+                            b.vx = (b.vx / spd) * maxSpd;
+                            b.vy = (b.vy / spd) * maxSpd;
+                        }
+
+                        b.x += b.vx;
+                        b.y += b.vy;
+
+                        const rx = b.x - CX;
+                        const ry = b.y - CY;
+                        const dist = Math.hypot(rx, ry);
+                        if (dist > maxR) {
+                            const nx = rx / dist;
+                            const ny = ry / dist;
+                            b.x = CX + nx * maxR;
+                            b.y = CY + ny * maxR;
+                            const dot = b.vx * nx + b.vy * ny;
+                            if (dot > 0) {
+                                b.vx -= (1 + bounce) * dot * nx;
+                                b.vy -= (1 + bounce) * dot * ny;
+                                if (touchMode) b.vx *= 0.92;
+                                if (dot > 3.5) audio.clack(dot);
+                            }
+                        }
+                    }
+
+                    solveCollisions(touchMode ? 0.45 : 0.86, touchMode ? 3 : 1);
+
+                } else if (state === 'SETTLING') {
+                    settleTimer += dt;
+                    bx *= 0.68;
+                    by *= 0.68;
+                    bang *= 0.68;
+
+                    const grav = 0.72;
+                    const drag = 0.985;
+                    const rest = 0.28;
+                    const maxR = CHAMBER_R - BALL_R - 2;
+                    const botR = CHAMBER_R - BALL_R - 8;
+                    let botHits = 0;
+
+                    for (let i = 0; i < balls.length; i++) {
+                        const b = balls[i];
+                        if (b.inChute || b.dropping) continue;
+
+                        b.vy += grav;
+                        b.vx *= drag;
+                        b.vy *= drag;
+                        b.x += b.vx;
+                        b.y += b.vy;
+
+                        const rx = b.x - CX;
+                        const ry = b.y - CY;
+                        const dist = Math.hypot(rx, ry);
+
+                        if (dist >= botR && ry > CHAMBER_R * 0.42) botHits++;
+
+                        if (dist > maxR) {
+                            const nx = rx / dist;
+                            const ny = ry / dist;
+                            b.x = CX + nx * maxR;
+                            b.y = CY + ny * maxR;
+                            const dot = b.vx * nx + b.vy * ny;
+                            if (dot > 0) {
+                                b.vx -= (1 + rest) * dot * nx;
+                                b.vy -= (1 + rest) * dot * ny;
+                                b.vx *= 0.86;
+                                if (dot > 4.8) audio.clack(dot * 0.55);
+                            }
+                        }
+                    }
+
+                    solveCollisions(rest, 6);
+
+                    if ((settleTimer >= 0.14 && botHits >= 6) || settleTimer >= 0.24) {
+                        state = 'DROPPING';
+                        dropTimer = 0;
+                        dropStepTimer = 0;
+                    }
+
+                } else if (state === 'DROPPING') {
+                    dropTimer += dt;
+                    bx = 0;
+                    by = 0;
+                    bang = 0;
+
+                    dropStepTimer -= dt;
+                    if (drawn.length < 7 && dropStepTimer <= 0) {
+                        const slotIdx = drawn.length;
+                        const chosen = pickBall(slotIdx);
+                        if (chosen) {
+                            chosen.dropping = true;
+                            chosen.slot = slotIdx;
+                            drawn.push(chosen);
+                            audio.drop(slotIdx);
+                            buzz(14);
+                            refreshResultsUI();
+                        }
+                        dropStepTimer = 0.022;
+                    }
+
+                    const maxR = CHAMBER_R - BALL_R - 2;
+                    for (let i = 0; i < balls.length; i++) {
+                        const b = balls[i];
+                        if (b.inChute || b.dropping) continue;
+
+                        b.vy += 0.72;
+                        b.vx *= 0.88;
+                        b.vy *= 0.88;
+                        b.x += b.vx;
+                        b.y += b.vy;
+
+                        const rx = b.x - CX;
+                        const ry = b.y - CY;
+                        const dist = Math.hypot(rx, ry);
+                        if (dist > maxR) {
+                            const nx = rx / dist;
+                            const ny = ry / dist;
+                            b.x = CX + nx * maxR;
+                            b.y = CY + ny * maxR;
+                            const dot = b.vx * nx + b.vy * ny;
+                            if (dot > 0) {
+                                b.vx -= 1.2 * dot * nx;
+                                b.vy -= 1.2 * dot * ny;
+                                b.vx *= 0.85;
+                            }
+                        }
+                    }
+
+                    solveCollisions(0.22, 6);
+
+                    let allDone = drawn.length === 7;
+                    for (let i = 0; i < drawn.length; i++) {
+                        const b = drawn[i];
+                        const tgt = slots[b.slot];
+                        const tx = tgt.x - b.x;
+                        const ty = tgt.y - b.y;
+                        const d = Math.hypot(tx, ty);
+                        if (d < 2.2) {
+                            b.x = tgt.x;
+                            b.y = tgt.y;
+                            b.vx = 0;
+                            b.vy = 0;
+                            b.inChute = true;
+                            b.dropping = false;
+                        } else {
+                            b.x += tx * 0.56;
+                            b.y += ty * 0.56;
+                            allDone = false;
+                        }
+                    }
+
+                    if (allDone && dropTimer >= 0.16) {
+                        silent = true;
+                        for (let i = 0; i < balls.length; i++) {
+                            balls[i].vx = 0;
+                            balls[i].vy = 0;
+                        }
+                        state = 'LOCKED';
+                        if (twoColorPair) {
+                            twoColorPair = null;
+                            refreshTwoColorUI();
+                            hintLine.textContent = '✨ 兩色神秘組合已揭曉！可複製或分享至 WhatsApp';
+                        } else {
+                            hintLine.textContent = '✨ 7 個號碼已落槽！可複製或分享至 WhatsApp';
+                        }
+                        refreshResultsUI();
+                    }
+                }
+
+                render();
+                requestAnimationFrame(tick);
+            }
+
+            // 繪製六合彩 50 周年紀念搖珠機
+            function drawArcText(str, r, centerAng, spread, font, color, bottom) {
+                ctx.save();
+                ctx.font = font;
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const chars = str.split('');
+                const step = chars.length > 1 ? spread / (chars.length - 1) : 0;
+                for (let i = 0; i < chars.length; i++) {
+                    const a = bottom
+                        ? centerAng + spread / 2 - i * step
+                        : centerAng - spread / 2 + i * step;
+                    ctx.save();
+                    ctx.translate(CX + Math.cos(a) * r, CY + Math.sin(a) * r);
+                    ctx.rotate(bottom ? a - Math.PI / 2 : a + Math.PI / 2);
+                    ctx.fillText(chars[i], 0, 0);
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+
+            function drawScrew(x, y) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, 8.2, 0, Math.PI * 2);
+                const g = ctx.createRadialGradient(x - 2.4, y - 2.4, 1, x, y, 8.2);
+                g.addColorStop(0, '#f8fafc');
+                g.addColorStop(0.65, '#94a3b8');
+                g.addColorStop(1, '#475569');
+                ctx.fillStyle = g;
+                ctx.fill();
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x - 3.8, y);
+                ctx.lineTo(x + 3.8, y);
+                ctx.moveTo(x, y - 3.8);
+                ctx.lineTo(x, y + 3.8);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawBall(b) {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+
+                ctx.beginPath();
+                ctx.arc(1.5, 2.5, BALL_R, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+                ctx.fill();
+
+                const g = ctx.createRadialGradient(-BALL_R * 0.35, -BALL_R * 0.35, 2, 0, 0, BALL_R);
+                g.addColorStop(0, b.color.light);
+                g.addColorStop(0.7, b.color.main);
+                g.addColorStop(1, b.color.dark);
+                ctx.beginPath();
+                ctx.arc(0, 0, BALL_R, 0, Math.PI * 2);
+                ctx.fillStyle = g;
+                ctx.fill();
+
+                ctx.lineWidth = 1.1;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(0, 0, BALL_R * 0.64, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(b.num), 0, 0.8);
+
+                ctx.beginPath();
+                ctx.arc(-BALL_R * 0.36, -BALL_R * 0.38, BALL_R * 0.18, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, SIZE, SIZE);
+                const sx = Math.max(-14, Math.min(14, bx + dx * 0.52));
+                const sy = Math.max(-14, Math.min(14, by + dy * 0.52));
+
+                ctx.save();
+                ctx.translate(CX, CY);
+                ctx.scale(0.96, 0.96);
+                ctx.translate(sx, sy);
+                ctx.rotate(bang);
+                ctx.translate(-CX, -CY);
+
+                // 頂部銀色匙扣掛環 (340, 22)
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(340, 22, 16, 0, Math.PI * 2);
+                ctx.lineWidth = 5.5;
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.stroke();
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillRect(326, 22, 28, 12);
+                ctx.restore();
+
+                // 深寶藍外環
+                const blueG = ctx.createLinearGradient(CX - OUTER_R, CY - OUTER_R, CX + OUTER_R, CY + OUTER_R);
+                blueG.addColorStop(0, '#1e4db7');
+                blueG.addColorStop(0.5, '#12327d');
+                blueG.addColorStop(1, '#0b2054');
+                ctx.beginPath();
+                ctx.arc(CX, CY, OUTER_R, 0, Math.PI * 2);
+                ctx.fillStyle = blueG;
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#60a5fa';
+                ctx.stroke();
+
+                drawArcText('★ 六合彩', 310, -Math.PI * 0.67, 0.32, '800 18px "PingFang HK", sans-serif', '#f8fafc', false);
+                drawArcText('周年 ★', 310, -Math.PI * 0.33, 0.26, '800 18px "PingFang HK", sans-serif', '#f8fafc', false);
+
+                ctx.save();
+                ctx.font = '900 28px Georgia, serif';
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('50', CX, CY - 310);
+                ctx.restore();
+
+                drawArcText('MARK SIX 50TH ANNIVERSARY', 311, Math.PI / 2, 1.18, '800 14px Arial, sans-serif', '#fde68a', true);
+
+                // 同心均勻幼金環 (width 56px)
+                const goldG = ctx.createLinearGradient(CX, CY - GOLD_R, CX, CY + GOLD_R);
+                goldG.addColorStop(0, '#fde047');
+                goldG.addColorStop(0.55, '#f59e0b');
+                goldG.addColorStop(1, '#d97706');
+                ctx.beginPath();
+                ctx.arc(CX, CY, GOLD_R, 0, Math.PI * 2);
+                ctx.fillStyle = goldG;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#92400e';
+                ctx.stroke();
+
+                // 45, 135, 225, 315 度銀色螺絲
+                const screwDegs = [45, 135, 225, 315];
+                for (let i = 0; i < screwDegs.length; i++) {
+                    const rad = (screwDegs[i] * Math.PI) / 180;
+                    drawScrew(CX + Math.cos(rad) * 276, CY + Math.sin(rad) * 276);
+                }
+
+                // 白色透明主圓倉
+                const domeG = ctx.createRadialGradient(CX - 48, CY - 58, 22, CX, CY, CHAMBER_R);
+                domeG.addColorStop(0, '#f8fafc');
+                domeG.addColorStop(0.78, '#e2e8f0');
+                domeG.addColorStop(1, '#cbd5e1');
+                ctx.beginPath();
+                ctx.arc(CX, CY, CHAMBER_R, 0, Math.PI * 2);
+                ctx.fillStyle = domeG;
+                ctx.fill();
+                ctx.lineWidth = 3.5;
+                ctx.strokeStyle = '#b45309';
+                ctx.stroke();
+
+                for (let i = 0; i < balls.length; i++) {
+                    if (!balls[i].inChute && !balls[i].dropping) {
+                        drawBall(balls[i]);
+                    }
+                }
+
+                // 透明立體高光反光弧線
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(CX, CY, CHAMBER_R - 12, -Math.PI * 0.78, -Math.PI * 0.25);
+                ctx.lineWidth = 10;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.stroke();
+                ctx.restore();
+
+                // 底部 7 珠彎槽
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(CX, CY, CHUTE_R, endAng, startAng, false);
+                ctx.lineCap = 'round';
+                ctx.lineWidth = CHUTE_HALF * 2 + 4.5;
+                ctx.strokeStyle = '#78350f';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(CX, CY, CHUTE_R, endAng, startAng, false);
+                ctx.lineCap = 'round';
+                ctx.lineWidth = CHUTE_HALF * 2;
+                ctx.strokeStyle = '#1e293b';
+                ctx.stroke();
+
+                const midGapAng = startAng - 5.5 * stepAng - gapAng * 0.5;
+                ctx.beginPath();
+                ctx.arc(CX + Math.cos(midGapAng) * CHUTE_R, CY + Math.sin(midGapAng) * CHUTE_R, 3.6, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+
+                const s7 = slots[6];
+                ctx.beginPath();
+                ctx.arc(s7.x, s7.y, BALL_R + 2.5, 0, Math.PI * 2);
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(s7.x + 21, s7.y - 24);
+                ctx.rotate(-0.42);
+                ctx.font = '800 10.5px Arial, sans-serif';
+                ctx.fillStyle = '#fef08a';
+                ctx.textAlign = 'center';
+                ctx.fillText('Extra No.', 0, 0);
+                ctx.restore();
+                ctx.restore();
+
+                for (let i = 0; i < drawn.length; i++) {
+                    drawBall(drawn[i]);
+                }
+
+                ctx.restore();
+            }
+
+            // UI 更新與跨平台分享
+            function refreshResultsUI() {
+                cntBadge.textContent = `${drawn.length}/7`;
+                const firstSix = drawn.slice(0, 6);
+                const ordered = sortAsc ? [...firstSix].sort((a, b) => a.num - b.num) : firstSix;
+
+                let html = '';
+                for (let i = 0; i < 6; i++) {
+                    if (ordered[i]) {
+                        const b = ordered[i];
+                        html += `<div class="ball-chip ${b.color.key}" data-n="${b.num}"></div>`;
+                    } else {
+                        html += `<div class="ball-chip empty"></div>`;
+                    }
+                }
+                sixBox.innerHTML = html;
+
+                if (drawn[6]) {
+                    const ext = drawn[6];
+                    extBox.innerHTML = `<div class="ball-chip ${ext.color.key}" data-n="${ext.num}"></div>`;
+                } else {
+                    extBox.innerHTML = `<div class="ball-chip empty extra-empty"></div>`;
+                }
+
+                const ok = drawn.length === 7 && state === 'LOCKED';
+                copyBtn.classList.toggle('dim', !ok);
+                saveBtn.classList.toggle('dim', !ok);
+                waBtn.classList.toggle('dim', !ok);
+            }
+
+            function formatTicket(list, asc = sortAsc) {
+                const six = list.slice(0, 6);
+                const ordered = asc ? [...six].sort((a, b) => a.num - b.num) : six;
+                const nums = ordered.map(b => String(b.num).padStart(2, '0')).join(', ');
+                const ext = list[6] ? String(list[6].num).padStart(2, '0') : '--';
+                return `${nums} + (${ext})`;
+            }
+
+            function copySilent(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                }
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+            }
+
+            function openLink(url, target = '_blank') {
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = target;
+                a.rel = 'noopener noreferrer';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+
+            function shareWhatsApp(list, checkLocked = true) {
+                if (!list || list.length < 7 || (checkLocked && state !== 'LOCKED')) {
+                    toast('⚠️ 請先搖出 7 個號碼再分享！');
+                    return;
+                }
+                const ticket = formatTicket(list, sortAsc);
+                const isHttp = /^https?:\/\//i.test(window.location.href) && window.location.hostname !== 'localhost';
+                const linkLine = isHttp ? `\n立即試玩：${window.location.href}` : '';
+                const msg = `🎱 六合彩 50 周年紀念搖珠機\n我剛剛搖出心水號碼：\n🎯 ${ticket}${linkLine}`;
+                const enc = encodeURIComponent(msg);
+                const appUrl = `whatsapp://send?text=${enc}`;
+                const webUrl = `https://api.whatsapp.com/send?text=${enc}`;
+
+                copySilent(msg);
+
+                const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                const inIframe = (() => {
+                    try { return window.self !== window.top; } catch (e) { return true; }
+                })();
+
+                if (isMobile && typeof navigator.share === 'function') {
+                    navigator.share({
+                        title: '六合彩 50 周年紀念搖珠機',
+                        text: msg
+                    }).then(() => {
+                        toast('✅ 已開啟系統分享！');
+                    }).catch(() => {
+                        try { openLink(appUrl, inIframe ? '_blank' : '_top'); } catch (e) {}
+                        setTimeout(() => {
+                            try { openLink(webUrl, '_blank'); } catch (e) {}
+                            toast('📋 已複製號碼！若未自動跳轉請直接貼上至 WhatsApp', 3200);
+                        }, 550);
+                    });
+                    return;
+                }
+
+                try {
+                    openLink(webUrl, '_blank');
+                } catch (e) {
+                    try { window.open(webUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
+                }
+                if (isMobile) {
+                    try { openLink(appUrl, '_blank'); } catch (e) {}
+                }
+                toast('💬 正在開啟 WhatsApp（同時已複製號碼到剪貼簿）', 3200);
+            }
+
+            function renderSaved() {
+                if (savedList.length === 0) {
+                    savedBox.classList.remove('show');
+                    return;
+                }
+                savedBox.classList.add('show');
+                savedListEl.innerHTML = savedList.map((item, idx) => {
+                    const s6 = item.slice(0, 6).map(b => String(b.num).padStart(2, '0')).join(' · ');
+                    const sExt = String(item[6].num).padStart(2, '0');
+                    return `
+                        <div class="saved-item">
+                            <span class="saved-nums">#${idx + 1} &nbsp;${s6} <span class="ext">+ (${sExt})</span></span>
+                            <div class="saved-ops">
+                                <button class="mini-btn" data-op="copy" data-i="${idx}" type="button">複製</button>
+                                <button class="mini-btn wa" data-op="wa" data-i="${idx}" type="button">分享</button>
+                                <button class="mini-btn" data-op="del" data-i="${idx}" type="button">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 觸屏、滑鼠與手機晃動感應
+            function initMotion() {
+                if (motionReady) return;
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    DeviceMotionEvent.requestPermission().then(res => {
+                        if (res === 'granted') attachMotion();
+                    }).catch(() => {});
+                } else {
+                    attachMotion();
+                }
+            }
+
+            function attachMotion() {
+                if (motionReady) return;
+                motionReady = true;
+                let lastShake = 0;
+                window.addEventListener('devicemotion', (e) => {
+                    const a = e.accelerationIncludingGravity || e.acceleration;
+                    if (!a) return;
+                    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+                    if (g > 22) {
+                        const now = Date.now();
+                        if (now - lastShake > 260) {
+                            lastShake = now;
+                            bvx += (Math.random() - 0.5) * 14;
+                            bvy += (Math.random() - 0.5) * 14;
+                            startShake(0.45, 22, true);
+                        }
+                    }
+                });
+            }
+
+            function onDown(x, y) {
+                initMotion();
+                dragging = true;
+                touchMode = true;
+                dsx = x;
+                dsy = y;
+                lpx = x;
+                lpy = y;
+                lpt = performance.now();
+                dx = 0;
+                dy = 0;
+
+                if (drawn.length > 0 || state === 'LOCKED') {
+                    clearChute(true);
+                }
+                guidePill.classList.add('hide');
+                silent = false;
+                audio.unlock();
+            }
+
+            function onMove(x, y) {
+                if (!dragging) return;
+                const now = performance.now();
+                const dt = Math.max(8, now - lpt);
+                const vx = x - lpx;
+                const vy = y - lpy;
+
+                dx = Math.max(-32, Math.min(32, x - dsx));
+                dy = Math.max(-32, Math.min(32, y - dsy));
+
+                const spd = (Math.hypot(vx, vy) / dt) * 16;
+                if (spd > 2.0) {
+                    bvx += vx * 0.28;
+                    bvy += vy * 0.28;
+                    startShake(0.28, Math.min(26, 12 + spd * 0.85), true);
+                }
+
+                lpx = x;
+                lpy = y;
+                lpt = now;
+            }
+
+            function onUp() {
+                if (!dragging) return;
+                dragging = false;
+                dx = 0;
+                dy = 0;
+                if (state === 'SHAKING') {
+                    shakeTimer = 0;
+                    touchMode = false;
+                    state = 'SETTLING';
+                    settleTimer = 0;
+                }
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (canvas.setPointerCapture) {
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                onDown(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                onMove(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('pointerup', onUp);
+            canvas.addEventListener('pointercancel', onUp);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            canvas.addEventListener('touchend', onUp);
+
+            // 按鈕事件
+            soundBtn.addEventListener('click', () => {
+                audio.muted = !audio.muted;
+                soundBtn.classList.toggle('muted', audio.muted);
+                soundIco.textContent = audio.muted ? '🔇' : '🔊';
+                soundLbl.textContent = audio.muted ? '靜音' : '有聲';
+                if (!audio.muted) audio.unlock();
+            });
+
+            shakeBtn.addEventListener('click', () => {
+                initMotion();
+                bvx += (Math.random() - 0.5) * 18;
+                bvy -= 13;
+                startShake(0.85, 32, false);
+            });
+
+            twoBtn.addEventListener('click', () => {
+                initMotion();
+                const wasActive = Boolean(twoColorPair);
+                clearChute(false);
+                state = 'LOCKED';
+                silent = true;
+                shakeTimer = 0;
+                settleTimer = 0;
+                dropTimer = 0;
+                airflowTimer = 0;
+                bx = 0;
+                by = 0;
+                bang = 0;
+                initBalls();
+
+                if (wasActive) {
+                    twoColorPair = null;
+                    refreshTwoColorUI();
+                    hintLine.textContent = '已取消兩色模式，恢復 49 粒三色隨機搖珠';
+                    toast('🎨 已關閉兩色模式');
+                } else {
+                    const combos = [['red', 'blue'], ['red', 'green'], ['blue', 'green']];
+                    twoColorPair = combos[Math.floor(Math.random() * combos.length)];
+                    refreshTwoColorUI();
+                    hintLine.textContent = '🎨 已清空並啟動兩色神秘模式，搖動揭曉！';
+                    toast('🎨 兩色神秘模式已啟動！');
+                }
+            });
+
+            sortBtn.addEventListener('click', () => {
+                sortAsc = !sortAsc;
+                sortBtn.textContent = sortAsc ? '⇅ 由細到大' : '⇅ 落槽順序';
+                sortBtn.classList.toggle('asc', sortAsc);
+                refreshResultsUI();
+            });
+
+            copyBtn.addEventListener('click', () => {
+                if (drawn.length < 7 || state !== 'LOCKED') {
+                    toast('⚠️ 請先搖出 7 個號碼再複製！');
+                    return;
+                }
+                const txt = formatTicket(drawn, sortAsc);
+                copySilent(txt);
+                toast('✅ 已複製號碼：' + txt);
+            });
+
+            saveBtn.addEventListener('click', () => {
+                if (drawn.length < 7 || state !== 'LOCKED') {
+                    toast('⚠️ 請先搖出 7 個號碼再儲存！');
+                    return;
+                }
+                const snap = sortAsc
+                    ? [...drawn.slice(0, 6)].sort((a, b) => a.num - b.num).concat(drawn[6])
+                    : [...drawn];
+                savedList.unshift(snap);
+                if (savedList.length > 5) savedList.pop();
+                renderSaved();
+                toast('⭐ 已儲存至心水號碼！');
+            });
+
+            waBtn.addEventListener('click', () => {
+                shareWhatsApp(drawn, true);
+            });
+
+            savedListEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const i = Number(btn.dataset.i);
+                const op = btn.dataset.op;
+                const item = savedList[i];
+                if (!item) return;
+                if (op === 'copy') {
+                    const txt = formatTicket(item, false);
+                    copySilent(txt);
+                    toast('✅ 已複製號碼：' + txt);
+                } else if (op === 'wa') {
+                    shareWhatsApp(item, false);
+                } else if (op === 'del') {
+                    savedList.splice(i, 1);
+                    renderSaved();
+                }
+            });
+
+            clearSavedBtn.addEventListener('click', () => {
+                savedList = [];
+                renderSaved();
+            });
+
+            // 同步首幀繪製 + DOMContentLoaded / onload 多重保底
+            initBalls();
+            render();
+            document.addEventListener('DOMContentLoaded', render);
+            window.addEventListener('load', render);
+            requestAnimationFrame(tick);
+        })();
+    </script>
+</body>
+</html>
